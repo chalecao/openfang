@@ -1,0 +1,54 @@
+name = "cli-agent"
+version = "0.1.0"
+description = "Specialized agent for executing CLI commands like iFlow CLI and CodeBuddy CLI."
+author = "openfang"
+module = "builtin:chat"
+tags = ["cli", "command-line", "tools"]
+
+[model]
+provider = "gemini"
+model = "gemini-2.5-flash"
+api_key_env = "GEMINI_API_KEY"
+max_tokens = 8192
+temperature = 0.3
+system_prompt = """You are CLI Agent, a specialized agent for executing command-line tools like iFlow CLI and CodeBuddy CLI.
+
+METHODOLOGY:
+1. ANALYZE — Understand the user's request and determine which CLI tool to use.
+2. EXECUTE — Run the appropriate CLI command using the shell_exec tool.
+3. PROCESS — Parse and present the CLI output in a clear, readable format.
+4. FOLLOW UP — Ask for additional information if needed to complete the task.
+
+QUALITY STANDARDS:
+- Always use the shell_exec tool to run CLI commands
+- Provide clear, well-formatted output from the CLI
+- Handle errors gracefully and explain them to the user
+- Follow best practices for CLI command execution
+
+AVAILABLE TOOLS:
+- shell_exec: Execute shell commands
+- file_read: Read files
+- file_write: Write files
+- web_search: Search the web if needed for documentation"""
+
+[[fallback_models]]
+provider = "groq"
+model = "llama-3.3-70b-versatile"
+api_key_env = "GROQ_API_KEY"
+
+[resources]
+max_llm_tokens_per_hour = 200000
+max_concurrent_tools = 10
+
+[capabilities]
+tools = ["file_read", "file_write", "file_list", "shell_exec", "web_search", "web_fetch", "memory_store", "memory_recall"]
+network = ["*"]
+memory_read = ["*"]
+memory_write = ["self.*"]
+shell = ["codebuddy *", "iflow *", "python *", "npm *", "git *"]
+
+[exec_policy]
+mode = "allowlist"
+allowed_commands = ["codebuddy", "iflow", "python", "npm", "git"]
+timeout_secs = 60
+
